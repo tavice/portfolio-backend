@@ -1,11 +1,22 @@
 const nodemailer = require('nodemailer');
 
+// Gmail address + app password. MY_EMAIL / MY_PASSWORD are the names older
+// versions of this backend used, so accept either.
+const EMAIL_USER = process.env.EMAIL_USER || process.env.MY_EMAIL;
+const EMAIL_PASS = process.env.EMAIL_PASS || process.env.MY_PASSWORD;
+
+if (!EMAIL_USER || !EMAIL_PASS) {
+  console.warn(
+    'Contact form disabled: set EMAIL_USER and EMAIL_PASS (Gmail address and app password).'
+  );
+}
+
 // Create a transporter using Gmail
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
+    user: EMAIL_USER,
+    pass: EMAIL_PASS
   }
 });
 
@@ -25,7 +36,7 @@ const singleLine = (value) => String(value).replace(/[\r\n]+/g, ' ').trim();
 const sendEmail = async (name, email, subject, message) => {
   try {
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: EMAIL_USER,
       to: 'thomasavice.ta@gmail.com', // Your email address
       replyTo: singleLine(email),
       subject: `Portfolio Contact: ${singleLine(subject)}`,
